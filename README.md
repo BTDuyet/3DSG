@@ -53,6 +53,7 @@ flowchart LR
 │   └── colab_pipeline.ipynb         # Chạy trọn gói M1 -> M6a trên Google Colab
 ├── scripts/
 │   ├── run_pipeline.py              # Orchestrator CLI (mỗi stage 1 subprocess để xả VRAM)
+│   ├── run_ablation_pose.py         # Ablation 3: COLMAP vs MASt3R (shared M1 + Sim(3) ATE)
 │   ├── generate_aruco.py            # Sinh marker ArUco DICT_4X4_50 chuẩn in A4 300 DPI
 │   └── evaluate.py                  # Đánh giá metrics + bảng Ablation Study (MD/CSV)
 ├── src/
@@ -182,21 +183,23 @@ python scripts/evaluate.py \
 **3 thí nghiệm Ablation khuyến nghị:**
 1. **Semantic Lifting:** So sánh M5 `--no-depth-check --no-knn-smooth --no-dbscan` vs đầy đủ (`depth_check + KNN + DBSCAN`).
 2. **Metric Scale Calibration:** So sánh M6a `--method aruco` vs `--method metric_depth` trên 10 phép đo thước dây thật.
-3. **Pose Estimator (`COLMAP` vs `MASt3R`):**
+3. **Pose Estimator (`COLMAP` vs `MASt3R` — controlled shared M1 + Sim(3) Umeyama ATE):**
    ```bash
    # Trên Colab/Linux CUDA sau khi clone naver/mast3r (+ dust3r):
+   # Chạy M1 duy nhất 1 lần -> nhánh COLMAP & MASt3R dùng chung keyframes -> M3 -> xuất bảng MD/CSV/JSON:
    PYTHONPATH=/content/mast3r:/content/mast3r/dust3r \
-   python scripts/run_pipeline.py \
-       --config configs/ablation_mast3r.yaml \
+   python scripts/run_ablation_pose.py \
        --video data/raw/desk_demo_01.mp4 \
-       --scene desk_demo_01_mast3r \
-       --estimator mast3r \
-       --render-depths
+       --scene desk_demo_01 \
+       --device cuda \
+       --skip-if-exists
 
-   # Xuất bảng so sánh Markdown & CSV:
-   python scripts/evaluate.py \
-       --ablation colmap=outputs/desk_demo_01 mast3r=outputs/desk_demo_01_mast3r \
-       --ablation-out outputs/ablation_pose.md
+   # Hoặc so sánh lại 2 thư mục đã chạy xong (chạy mượt trên Windows CPU):
+   python scripts/run_ablation_pose.py \
+       --compare-only \
+       --colmap-dir outputs/desk_demo_01_colmap \
+       --mast3r-dir outputs/desk_demo_01_mast3r \
+       --out-dir outputs/ablation_pose_desk_demo_01
    ```
 
 ---
@@ -208,6 +211,7 @@ Toàn bộ unit tests trong `tests/` chạy trên CPU Windows mà không cần G
 - `test_video_ingest.py`: trích xuất keyframe nét bằng Laplacian variance.
 - `test_pose_colmap.py`: parser nhị phân COLMAP, chuẩn OpenCV `c2w`, `points3D_sparse.ply`.
 - `test_pose_mast3r.py`: plugin `MASt3R` (Ablation 3), orthonormalization `c2w`, rescale intrinsics, subsample point cloud, routing `run_pipeline.py`.
+- `test_ablation_pose.py`: Ablation 3 side-by-side (`run_ablation_pose.py`), Sim(3) Umeyama alignment, ATE/rotation error, shared frames, MD/CSV/JSON reports.
 - `test_gsplat_trainer.py`: round-trip SH/PLY 3DGS, PSNR/SSIM NumPy, orchestration.
 - `test_semantic_lifting.py`: PNG `uint16`, lọc track, weighted voting, depth check, KNN smoothing, DBSCAN.
 - `test_spatial_reasoning.py`: ArUco generate/detect, DLT triangulation, metric depth fallback, truy vấn & đo khoảng cách.
