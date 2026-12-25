@@ -1,0 +1,49 @@
+# Low-VRAM configuration (GPU 6-8 GB VRAM)
+scene_name: "desk_demo_01"
+device: "cuda"
+seed: 42
+
+ingest:
+  target_fps: 1.5
+  max_frames: 100
+  max_long_edge: 960
+  blur_window_size: 3
+
+pose:
+  estimator: "colmap"
+  matcher: "sequential"
+  camera_model: "SIMPLE_RADIAL"
+  min_registered_ratio: 0.70
+
+gsplat:
+  steps: 7000
+  sh_degree: 2
+  eval_every_n: 8
+  max_gaussians: 350000
+  save_ply: true
+
+semantic_2d:
+  sam2_variant: "sam2.1_hiera_tiny"
+  encoder: "siglip-base-patch16-224"
+  keyframe_prompt_interval: 25
+  min_mask_area_ratio: 0.003
+  min_track_frames: 3
+  crops_per_object: 3
+
+lifting:
+  depth_check: true
+  depth_tolerance: 0.08
+  min_vote_ratio: 0.40
+  knn_smooth_k: 12
+  min_gaussians_per_object: 150
+
+scale:
+  method: "aruco"
+  aruco_dict: "DICT_4X4_50"
+  aruco_marker_id: 0
+  marker_size_m: 0.10
+
+reasoning:
+  default_top_k: 3
+  score_threshold: 0.22
+  distance_mode: "surface_to_surface"

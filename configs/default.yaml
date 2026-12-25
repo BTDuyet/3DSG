@@ -1,0 +1,49 @@
+# Standard configuration (RTX 3060 / Colab T4-L4, 12-16 GB VRAM)
+scene_name: "desk_demo_01"
+device: "cuda"
+seed: 42
+
+ingest:
+  target_fps: 2.0
+  max_frames: 160
+  max_long_edge: 1280
+  blur_window_size: 3
+
+pose:
+  estimator: "colmap"          # "colmap" | "mast3r"
+  matcher: "sequential"        # "sequential" | "exhaustive"
+  camera_model: "SIMPLE_RADIAL"
+  min_registered_ratio: 0.70
+
+gsplat:
+  steps: 10000                 # MVP: 7000 | Report: 15000-30000
+  sh_degree: 2
+  eval_every_n: 8
+  max_gaussians: 600000        # Protect VRAM on 8-12 GB GPUs
+  save_ply: true
+
+semantic_2d:
+  sam2_variant: "sam2.1_hiera_small"
+  encoder: "siglip-base-patch16-224"
+  keyframe_prompt_interval: 20
+  min_mask_area_ratio: 0.002
+  min_track_frames: 3
+  crops_per_object: 4
+
+lifting:
+  depth_check: true
+  depth_tolerance: 0.08
+  min_vote_ratio: 0.40
+  knn_smooth_k: 16
+  min_gaussians_per_object: 150
+
+scale:
+  method: "aruco"              # "aruco" | "metric_depth" | "manual"
+  aruco_dict: "DICT_4X4_50"
+  aruco_marker_id: 0
+  marker_size_m: 0.10
+
+reasoning:
+  default_top_k: 3
+  score_threshold: 0.22
+  distance_mode: "surface_to_surface"   # "center_to_center" | "surface_to_surface"

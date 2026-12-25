@@ -1,0 +1,49 @@
+# Benchmark configuration for LERF-OVS dataset evaluation
+scene_name: "lerf_ramen"
+device: "cuda"
+seed: 42
+
+ingest:
+  target_fps: 2.0
+  max_frames: 200
+  max_long_edge: 1280
+  blur_window_size: 3
+
+pose:
+  estimator: "colmap"
+  matcher: "exhaustive"
+  camera_model: "OPENCV"
+  min_registered_ratio: 0.80
+
+gsplat:
+  steps: 30000
+  sh_degree: 3
+  eval_every_n: 8
+  max_gaussians: 1000000
+  save_ply: true
+
+semantic_2d:
+  sam2_variant: "sam2.1_hiera_small"
+  encoder: "siglip-base-patch16-224"
+  keyframe_prompt_interval: 15
+  min_mask_area_ratio: 0.001
+  min_track_frames: 3
+  crops_per_object: 5
+
+lifting:
+  depth_check: true
+  depth_tolerance: 0.06
+  min_vote_ratio: 0.40
+  knn_smooth_k: 16
+  min_gaussians_per_object: 100
+
+scale:
+  method: "metric_depth"
+  aruco_dict: "DICT_4X4_50"
+  aruco_marker_id: 0
+  marker_size_m: 0.10
+
+reasoning:
+  default_top_k: 3
+  score_threshold: 0.20
+  distance_mode: "surface_to_surface"
